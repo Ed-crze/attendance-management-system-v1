@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMS - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="logo">AMS</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-section">MAIN</p>
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+                <span class="badge">2</span>
+            </a>
+            <a href="#" class="nav-item" data-page="employees">
+                <i class="fas fa-users"></i>
+                <span>Employees</span>
+                <i class="fas fa-chevron-right arrow"></i>
+            </a>
+            <p class="nav-section">MANAGEMENT</p>
+            <a href="#" class="nav-item" data-page="schedule">
+                <i class="far fa-clock"></i>
+                <span>Schedule</span>
+            </a>
+            <a href="#" class="nav-item" data-page="attendance-sheet">
+                <i class="far fa-calendar"></i>
+                <span>Attendance Sheet</span>
+            </a>
+            <a href="#" class="nav-item" data-page="attendance">
+                <i class="far fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+            <a href="#" class="nav-item" data-page="late-time">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Late Time</span>
+            </a>
+            <a href="#" class="nav-item" data-page="leave">
+                <i class="fas fa-arrow-left"></i>
+                <span>Leave</span>
+            </a>
+            <a href="#" class="nav-item" data-page="overtime">
+                <i class="far fa-clock"></i>
+                <span>Over Time</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <header class="top-bar">
+            <button class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search...">
+            </div>
+            <div class="top-bar-right">
+                <div class="language-selector">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Crect fill='%23b22234' width='60' height='30'/%3E%3Cpath d='M0,3.5h60m0,3.5H0m0,3.5h60m0,3.5H0m0,3.5h60m0,3.5H0' stroke='%23fff' stroke-width='3'/%3E%3Crect fill='%233c3b6e' width='24' height='17.5'/%3E%3C/svg%3E" alt="EN" class="flag">
+                    <span>English</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <button class="icon-btn">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button class="icon-btn notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-profile">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f59e0b'/%3E%3Cpath d='M50 50 L50 20 A30 30 0 0 1 80 50 Z' fill='%23000'/%3E%3Ccircle cx='50' cy='45' r='15' fill='%23fff'/%3E%3Cpath d='M35 65 Q50 75 65 65' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E" alt="User" class="user-avatar">
+                </div>
+            </div>
+        </header>
+
+        <div id="dashboardContent" class="content-area">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <p class="page-subtitle">Welcome to Attendance Management System</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">TOTAL<br>EMPLOYEES</p>
+                        <h3 class="stat-value" id="totalEmployees">5</h3>
+                    </div>
+                    <div class="stat-visual">
+                        <i class="fas fa-user stat-visual-icon"></i>
+                    </div>
+                    <a href="#" class="stat-link">
+                        More info
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="far fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">ON TIME<br>PERCENTAGE</p>
+                        <h3 class="stat-value" id="onTimePercentage">0 %</h3>
+                    </div>
+                    <div class="stat-visual">
+                        <svg class="circular-chart" viewBox="0 0 100 100">
+                            <circle class="circle-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="circle" cx="50" cy="50" r="40" id="percentageCircle"></circle>
+                        </svg>
+                    </div>
+                    <a href="#" class="stat-link">
+                        More info
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="far fa-check-square"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">ON TIME<br>TODAY</p>
+                        <h3 class="stat-value" id="onTimeToday">0</h3>
+                    </div>
+                    <div class="stat-visual">
+                        <svg class="circular-chart" viewBox="0 0 100 100">
+                            <circle class="circle-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="circle" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                    </div>
+                    <a href="#" class="stat-link">
+                        More info
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">LATE<br>TODAY</p>
+                        <h3 class="stat-value" id="lateToday">1</h3>
+                    </div>
+                    <div class="stat-visual">
+                        <svg class="circular-chart" viewBox="0 0 100 100">
+                            <circle class="circle-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="circle green" cx="50" cy="50" r="40" stroke-dasharray="75 251"></circle>
+                        </svg>
+                    </div>
+                    <a href="#" class="stat-link">
+                        More info
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 class="chart-title">Monthly Report</h3>
+                    <canvas id="monthlyChart"></canvas>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-label">This month</span>
+                            <span class="legend-value" id="thisMonthValue">124</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-label">Last month</span>
+                            <span class="legend-value" id="lastMonthValue">200</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3 class="chart-title">Sales Analytics</h3>
+                    <div class="sales-stats">
+                        <p class="sales-label">Online</p>
+                        <h2 class="sales-value">1,542</h2>
+                    </div>
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>Today's Attendance</h3>
+                    <div class="table-actions">
+                        <button class="btn-secondary" onclick="showAddAttendanceModal()">
+                            <i class="fas fa-plus"></i> Add Record
+                        </button>
+                        <button class="btn-secondary" onclick="exportToCSV()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Hours</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="employeesContent" class="content-area" style="display: none;">
+            <div class="page-header">
+                <h2>Employees</h2>
+                <p class="page-subtitle">Manage employee records</p>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="search-filter">
+                        <input type="text" id="employeeSearch" placeholder="Search employees...">
+                        <select id="departmentFilter">
+                            <option value="">All Departments</option>
+                            <option value="IT">IT</option>
+                            <option value="HR">HR</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Email</th>
+                                <th>Attendance %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="attendanceContent" class="content-area" style="display: none;">
+            <div class="page-header">
+                <h2>Attendance Records</h2>
+                <p class="page-subtitle">View and manage all attendance records</p>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="search-filter">
+                        <input type="date" id="startDate">
+                        <input type="date" id="endDate">
+                        <button class="btn-primary" onclick="filterAttendance()">Filter</button>
+                        <button class="btn-secondary" onclick="setToday()">Today</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Hours</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allAttendanceTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addAttendanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Attendance Record</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="addAttendanceForm">
+                <div class="form-group">
+                    <label>Employee</label>
+                    <select id="modalEmployee" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="modalDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Clock In</label>
+                    <input type="time" id="modalClockIn" required>
+                </div>
+                <div class="form-group">
+                    <label>Clock Out</label>
+                    <input type="time" id="modalClockOut">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="data/sample-data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

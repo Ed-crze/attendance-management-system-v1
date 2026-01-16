@@ -1,0 +1,995 @@
+================================================================================
+ATTENDANCE MANAGEMENT SYSTEM (AMS) - CODEBASE DOCUMENTATION
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Project Overview
+2. Architecture & Design Patterns
+3. File Structure Explanation
+4. Data Flow & Storage
+5. Core Functionality Breakdown
+6. Key Functions Reference
+7. UI/UX Components
+8. Security Considerations
+9. Customization Guide
+10. Common Tasks & Solutions
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+Purpose:
+--------
+A professional web-based attendance management system for tracking employee 
+clock-in/clock-out times, generating reports, and managing attendance records.
+
+Technology Stack:
+-----------------
+- Frontend: Pure HTML5, CSS3, Vanilla JavaScript (ES6+)
+- Storage: Browser localStorage (no backend required)
+- Charts: Chart.js library
+- Icons: Font Awesome 6.4.0
+- Design: Responsive, mobile-first approach
+
+Key Features:
+-------------
+✓ Role-based access (Admin & Employee)
+✓ Real-time clock-in/clock-out
+✓ Automatic status calculation (on-time/late)
+✓ Statistical dashboards with charts
+✓ Date range filtering
+✓ CSV export functionality
+✓ 30 days of pre-loaded sample data
+✓ Fully responsive design
+
+================================================================================
+2. ARCHITECTURE & DESIGN PATTERNS
+================================================================================
+
+Design Pattern: MVC-like Structure
+-----------------------------------
+Model (Data Layer):
+  - storage.js: Handles all data CRUD operations
+  - sample-data.js: Initial data seeding
+  
+View (Presentation Layer):
+  - HTML files: Structure and layout
+  - CSS files: Styling and responsive design
+  
+Controller (Logic Layer):
+  - auth.js: Authentication logic
+  - admin.js: Admin-specific business logic
+  - employee.js: Employee-specific business logic
+  - utils.js: Shared utility functions
+
+Data Flow:
+----------
+User Input → Event Handler → Storage Function → localStorage → UI Update
+
+Example Flow (Clock In):
+User clicks "Clock In" → handleClock() → clockIn() → addAttendanceRecord() 
+→ localStorage.setItem() → loadDashboardData() → UI updates
+
+================================================================================
+3. FILE STRUCTURE EXPLANATION
+================================================================================
+
+attendance-system/
+│
+├── index.html                    # Login page (entry point)
+│   Purpose: User authentication
+│   Key elements: Login form, role selection, demo credentials
+│   Redirects to: admin-dashboard.html OR employee-dashboard.html
+│
+├── admin-dashboard.html          # Admin control panel
+│   Purpose: Full system management
+│   Key sections: 
+│     - Statistics cards (4 metrics)
+│     - Today's attendance table
+│     - Monthly/Sales charts
+│     - Employee management
+│     - All attendance records
+│
+├── employee-dashboard.html       # Employee self-service portal
+│   Purpose: Personal attendance management
+│   Key sections:
+│     - Clock-in/out card with live clock
+│     - Monthly statistics (4 cards)
+│     - Recent attendance history
+│     - Complete attendance records
+│     - Profile information
+│
+├── css/
+│   ├── style.css                 # Global styles (shared across all pages)
+│   │   Contains:
+│   │     - CSS variables for theming
+│   │     - Sidebar navigation styles
+│   │     - Top bar styles
+│   │     - Card/table components
+│   │     - Modal dialogs
+│   │     - Toast notifications
+│   │     - Responsive breakpoints
+│   │
+│   ├── login.css                 # Login page specific styles
+│   │   Contains:
+│   │     - Gradient background
+│   │     - Centered login card
+│   │     - Form styling
+│   │
+│   ├── admin.css                 # Admin dashboard styles
+│   │   Contains:
+│   │     - Chart containers
+│   │     - Admin-specific layouts
+│   │
+│   └── employee.css              # Employee dashboard styles
+│       Contains:
+│         - Clock-in card styling
+│         - Profile card layout
+│         - Employee-specific animations
+│
+├── js/
+│   ├── auth.js                   # Authentication & session management
+│   │   Key functions:
+│   │     - handleLogin(): Validates credentials
+│   │     - Redirects based on role
+│   │     - Session checking
+│   │
+│   ├── storage.js                # Data layer - ALL database operations
+│   │   Key functions:
+│   │     - getUsers(): Retrieve all users
+│   │     - getAttendanceRecords(): Get all attendance
+│   │     - clockIn(): Record clock-in time
+│   │     - clockOut(): Record clock-out time
+│   │     - addAttendanceRecord(): Manual record creation
+│   │     - updateAttendanceRecord(): Modify existing record
+│   │     - deleteAttendanceRecord(): Remove record
+│   │
+│   ├── utils.js                  # Utility functions (reusable helpers)
+│   │   Key functions:
+│   │     - formatDate(): Convert dates to readable format
+│   │     - formatTime(): Display time in 12/24hr format
+│   │     - calculateDuration(): Get hours between times
+│   │     - showToast(): Display notifications
+│   │     - exportToCSV(): Generate CSV downloads
+│   │     - validateDateRange(): Input validation
+│   │     - getWorkingDays(): Calculate business days
+│   │
+│   ├── admin.js                  # Admin dashboard logic
+│   │   Key functions:
+│   │     - loadDashboardData(): Populate statistics
+│   │     - loadEmployeesData(): Display employee list
+│   │     - loadAllAttendanceData(): Show all records
+│   │     - filterAttendance(): Date range filtering
+│   │     - showAddAttendanceModal(): Manual entry form
+│   │     - initializeCharts(): Create Chart.js graphs
+│   │     - exportToCSV(): Generate reports
+│   │
+│   └── employee.js               # Employee dashboard logic
+│       Key functions:
+│         - loadDashboardData(): Show employee stats
+│         - handleClock(): Clock in/out action
+│         - loadRecentAttendance(): Display last 10 records
+│         - updateClockDisplay(): Real-time clock
+│         - loadProfileData(): User information
+│
+└── data/
+    └── sample-data.js            # Initial data generation
+        Purpose: Populate localStorage on first run
+        Creates:
+          - 6 users (1 admin + 5 employees)
+          - ~30 days of attendance records
+          - Realistic patterns (85% attendance, random times)
+
+================================================================================
+4. DATA FLOW & STORAGE
+================================================================================
+
+Storage Structure (localStorage):
+----------------------------------
+
+Key: 'users'
+Value: JSON array of user objects
+[
+  {
+    id: "EMP001",              // Unique employee ID
+    username: "john.doe",      // Login username
+    password: "password123",   // Plain text (not for production!)
+    role: "employee",          // "admin" or "employee"
+    name: "John Doe",          // Display name
+    email: "john@company.com", // Email address
+    department: "IT"           // Department name
+  },
+  ...
+]
+
+Key: 'attendanceRecords'
+Value: JSON array of attendance objects
+[
+  {
+    id: "ATT1736989234_abc123",      // Unique record ID
+    employeeId: "EMP002",            // Links to user
+    employeeName: "John Doe",        // Denormalized for speed
+    department: "IT",                // Denormalized for speed
+    date: "2025-01-16",              // YYYY-MM-DD format
+    clockIn: "2025-01-16T08:30:00",  // ISO 8601 timestamp
+    clockOut: "2025-01-16T17:45:00", // ISO 8601 timestamp (null if ongoing)
+    status: "on-time"                // "on-time" or "late"
+  },
+  ...
+]
+
+Key: 'currentSession'
+Value: JSON object of logged-in user
+{
+  id: "EMP002",
+  username: "john.doe",
+  role: "employee",
+  name: "John Doe",
+  email: "john@company.com",
+  department: "IT"
+}
+
+Data Access Patterns:
+---------------------
+1. Read all records → Parse JSON from localStorage
+2. Filter records → Use JavaScript array methods (.filter, .find)
+3. Add record → Push to array, stringify, save to localStorage
+4. Update record → Find index, modify, stringify, save
+5. Delete record → Filter out item, stringify, save
+
+Why Denormalization?
+--------------------
+employeeName and department are stored in attendance records (not just ID)
+to avoid JOIN operations. This is a trade-off:
+  ✓ Faster reads (no lookups needed)
+  ✗ Data redundancy
+  ✗ Manual updates if employee changes department
+
+================================================================================
+5. CORE FUNCTIONALITY BREAKDOWN
+================================================================================
+
+A) AUTHENTICATION FLOW
+-----------------------
+1. User loads index.html
+2. auth.js checks for existing session (getCurrentSession())
+3. If session exists → redirect to appropriate dashboard
+4. If no session → show login form
+5. User submits form → handleLogin() validates credentials
+6. If valid → setCurrentSession() and redirect
+7. If invalid → show error toast
+
+Code snippet from auth.js:
+--------------------------
+function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const role = document.getElementById('role').value;
+    
+    const result = validateLogin(username, password, role);
+    
+    if (result.success) {
+        setCurrentSession(result.user);
+        // Redirect based on role
+        window.location.href = result.user.role === 'admin' 
+            ? 'admin-dashboard.html' 
+            : 'employee-dashboard.html';
+    }
+}
+
+B) CLOCK IN/OUT MECHANISM
+-------------------------
+Employee perspective:
+1. Employee clicks "Clock In" button
+2. handleClock() checks current status with isClockedInToday()
+3. If not clocked in → clockIn() creates new record
+4. If already clocked in → clockOut() updates existing record
+5. Status automatically calculated (late if after 9 AM)
+6. UI updates to reflect new state
+
+Code flow:
+----------
+Button Click → handleClock() → 
+  ├→ clockIn() → addAttendanceRecord() → localStorage
+  └→ clockOut() → updateAttendanceRecord() → localStorage
+  → loadDashboardData() → UI refresh
+
+Status Logic (in storage.js):
+------------------------------
+const hour = new Date().getHours();
+const status = hour >= 9 ? 'late' : 'on-time';
+
+This simple rule determines if employee is late:
+  - Clock in before 9:00 AM = "on-time"
+  - Clock in at/after 9:00 AM = "late"
+
+C) STATISTICS CALCULATION
+--------------------------
+Dashboard statistics are calculated on-the-fly:
+
+Total Employees:
+  Count users where role === 'employee'
+
+On-Time Percentage:
+  1. Get all records for current month
+  2. Count records with status === 'on-time'
+  3. Calculate: (onTime / total) * 100
+
+Days Present:
+  1. Get employee's records for current month
+  2. Count unique dates
+
+Total Hours:
+  1. Get all records with clockOut
+  2. Sum: (clockOut - clockIn) for each record
+  3. Convert milliseconds to hours
+
+Working Days:
+  1. Loop through date range
+  2. Skip weekends (day === 0 || day === 6)
+  3. Count remaining days
+
+D) FILTERING & SEARCH
+---------------------
+Date Range Filtering:
+  Array.filter(record => record.date >= startDate && record.date <= endDate)
+
+Employee Search:
+  Array.filter(user => user.name.toLowerCase().includes(searchTerm))
+
+Department Filter:
+  Array.filter(user => !department || user.department === department)
+
+Combined filters use && to apply multiple conditions.
+
+E) CSV EXPORT
+-------------
+Process:
+1. Gather filtered data array
+2. Extract headers from first object's keys
+3. Map each row to comma-separated values
+4. Escape quotes and commas with ""
+5. Create Blob with text/csv MIME type
+6. Generate temporary download link
+7. Trigger download programmatically
+
+Code from utils.js:
+-------------------
+function exportToCSV(data, filename) {
+    const headers = Object.keys(data[0]);
+    const csvRows = [headers.join(',')];
+    
+    data.forEach(row => {
+        const values = headers.map(h => `"${String(row[h]).replace(/"/g, '""')}"`);
+        csvRows.push(values.join(','));
+    });
+    
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+}
+
+================================================================================
+6. KEY FUNCTIONS REFERENCE
+================================================================================
+
+AUTHENTICATION (auth.js)
+------------------------
+handleLogin(e)
+  - Validates username, password, role
+  - Creates session if valid
+  - Redirects to dashboard
+
+STORAGE OPERATIONS (storage.js)
+--------------------------------
+getUsers() → Array
+  Returns all users from localStorage
+
+getUserById(id) → Object|undefined
+  Finds user by employee ID
+
+getAttendanceRecords() → Array
+  Returns all attendance records
+
+getAttendanceByEmployee(employeeId) → Array
+  Filters records for specific employee
+
+getAttendanceByDate(date) → Array
+  Gets all records for specific date
+
+getAttendanceByDateRange(start, end) → Array
+  Filters records within date range
+
+clockIn(employeeId, name, dept) → Object
+  Creates new attendance record with current timestamp
+  Returns: { success: true/false, record/message }
+
+clockOut(employeeId) → Object
+  Updates today's record with clock-out time
+  Returns: { success: true/false, record/message }
+
+addAttendanceRecord(record) → Object
+  Manually adds record (used by admin)
+
+updateAttendanceRecord(id, data) → Object|null
+  Updates existing record by ID
+
+deleteAttendanceRecord(id) → Boolean
+  Removes record from storage
+
+getCurrentSession() → Object|null
+  Gets logged-in user data
+
+setCurrentSession(user) → void
+  Stores user session
+
+clearCurrentSession() → void
+  Removes session (logout)
+
+UTILITIES (utils.js)
+--------------------
+formatDate(dateString) → String
+  "2025-01-16" → "Jan 16, 2025"
+
+formatTime(dateString) → String
+  "2025-01-16T08:30:00" → "8:30 AM"
+
+calculateDuration(start, end) → String
+  Returns "8h 30m" format
+
+calculateHoursDecimal(start, end) → Number
+  Returns decimal hours (8.5)
+
+getDayName(dateString) → String
+  Returns "Monday", "Tuesday", etc.
+
+showToast(message, type) → void
+  Displays notification (success/error)
+  Auto-hides after 3 seconds
+
+exportToCSV(data, filename) → void
+  Generates and downloads CSV file
+
+getCurrentDate() → String
+  Returns today in "YYYY-MM-DD"
+
+getFirstDayOfMonth() → String
+  Returns first day of current month
+
+getLastDayOfMonth() → String
+  Returns last day of current month
+
+getWorkingDays(start, end) → Number
+  Counts business days (excludes weekends)
+
+calculateAttendancePercentage(present, total) → Number
+  Returns percentage (0-100)
+
+validateDateRange(start, end) → Object
+  Returns { valid: Boolean, message: String }
+
+checkAuth() → Object|null
+  Verifies session, redirects if none
+
+logout() → void
+  Confirms and logs out user
+
+ADMIN FUNCTIONS (admin.js)
+---------------------------
+loadDashboardData()
+  Calculates and displays all statistics
+  Updates stat cards, percentage circles
+  Loads today's attendance table
+
+loadEmployeesData()
+  Displays employee list with attendance %
+  Sets up search and filter listeners
+
+loadAllAttendanceData()
+  Shows all attendance records (paginated to 50)
+
+filterAttendance()
+  Applies date range filter
+  Validates input and updates table
+
+showAddAttendanceModal()
+  Opens modal for manual record entry
+  Populates employee dropdown
+
+handleAddAttendance()
+  Validates and saves manual record
+  Recalculates statistics
+
+editAttendance(id)
+  Placeholder for edit functionality
+
+deleteAttendance(id)
+  Confirms and removes record
+
+exportToCSV()
+  Generates today's attendance report
+
+initializeCharts()
+  Creates Chart.js line charts
+
+updateMonthlyChart()
+  Updates chart with current month data
+
+EMPLOYEE FUNCTIONS (employee.js)
+---------------------------------
+loadDashboardData()
+  Loads personal statistics
+  Updates clock status
+  Displays recent attendance
+
+updateClockDisplay()
+  Updates digital clock every second
+
+handleClock()
+  Toggles between clock in/out
+  Updates UI accordingly
+
+loadRecentAttendance()
+  Shows last 10 attendance records
+
+loadAllAttendance()
+  Displays complete attendance history
+
+filterEmployeeAttendance()
+  Filters personal records by date range
+
+loadProfileData()
+  Shows employee information
+
+================================================================================
+7. UI/UX COMPONENTS
+================================================================================
+
+COLOR SCHEME (from :root in style.css)
+---------------------------------------
+--sidebar-bg: #3e4254          Dark gray sidebar
+--primary-color: #6366f1       Blue (buttons, accents)
+--success-color: #10b981       Green (success states)
+--warning-color: #f59e0b       Orange (warnings)
+--danger-color: #ef4444        Red (errors, delete)
+--text-primary: #1f2937        Main text color
+--text-secondary: #6b7280      Secondary text
+--bg-primary: #f3f4f6          Light gray background
+--bg-secondary: #ffffff        White (cards, modals)
+
+RESPONSIVE BREAKPOINTS
+----------------------
+Desktop: Default (> 1024px)
+Tablet: 768px - 1024px
+Mobile: < 768px
+
+Key changes at mobile:
+- Sidebar becomes overlay (transform: translateX(-100%))
+- Stats grid becomes single column
+- Tables scroll horizontally
+- Search/filter stack vertically
+
+COMPONENT ANATOMY
+-----------------
+
+Stat Card:
+┌─────────────────────────────┐
+│ [Icon]  LABEL               │
+│         Big Number          │
+│                  [Visual]   │
+│ More info →                 │
+└─────────────────────────────┘
+
+Structure:
+- .stat-card (container with gradient)
+- .stat-icon (top left)
+- .stat-content (label + value)
+- .stat-visual (large background icon/chart)
+- .stat-link (footer link)
+
+Table Structure:
+┌─────────────────────────────┐
+│ Table Header                │
+│ [Search] [Filter] [Actions] │
+├─────────────────────────────┤
+│ Column Headers              │
+├─────────────────────────────┤
+│ Data Rows                   │
+│ ...                         │
+└─────────────────────────────┘
+
+Modal Dialog:
+┌─────────────────────────────┐
+│ Title                    [×]│
+├─────────────────────────────┤
+│ Form Fields                 │
+│                             │
+├─────────────────────────────┤
+│              [Cancel] [Save]│
+└─────────────────────────────┘
+
+Toast Notification:
+┌──────────────────────┐
+│ ✓ Success message    │
+└──────────────────────┘
+(Appears bottom-right, auto-hides)
+
+================================================================================
+8. SECURITY CONSIDERATIONS
+================================================================================
+
+CURRENT IMPLEMENTATION (Development Only):
+-------------------------------------------
+⚠️ Passwords stored in plain text
+⚠️ No encryption on localStorage
+⚠️ Client-side validation only
+⚠️ No CSRF protection
+⚠️ No rate limiting
+
+This is a DEMO/PROTOTYPE. DO NOT use in production without:
+
+PRODUCTION REQUIREMENTS:
+------------------------
+1. Backend Server
+   - Node.js/Python/PHP backend
+   - Proper database (MySQL/PostgreSQL)
+   - RESTful API or GraphQL
+
+2. Authentication
+   - Password hashing (bcrypt/Argon2)
+   - JWT tokens or session cookies
+   - HTTPS only
+   - Password strength requirements
+   - Account lockout after failed attempts
+
+3. Authorization
+   - Role-based access control (RBAC)
+   - API endpoint protection
+   - Input sanitization
+
+4. Data Security
+   - SQL injection prevention
+   - XSS protection
+   - CORS configuration
+   - Data encryption at rest
+   - Regular backups
+
+5. Compliance
+   - GDPR compliance (if applicable)
+   - Audit logs
+   - Data retention policies
+
+CURRENT AUTH FLOW (FOR REFERENCE):
+-----------------------------------
+1. User enters credentials
+2. JavaScript validates against localStorage data
+3. Session stored in localStorage
+4. Page checks session on load
+5. No token refresh or expiration
+
+WHAT THIS MEANS:
+----------------
+✓ Good for: Demos, prototypes, learning, offline apps
+✗ Not for: Production, sensitive data, multi-user systems
+
+================================================================================
+9. CUSTOMIZATION GUIDE
+================================================================================
+
+A) CHANGING COLORS
+------------------
+Edit css/style.css, :root section:
+
+:root {
+    --primary-color: #YOUR_COLOR;  /* Change main theme color */
+    --sidebar-bg: #YOUR_COLOR;     /* Change sidebar color */
+}
+
+All components using these variables will update automatically.
+
+B) ADDING NEW EMPLOYEE
+----------------------
+Two methods:
+
+Method 1: Via Sample Data (Before first load)
+Edit data/sample-data.js, add to users array:
+{
+    id: 'EMP007',
+    username: 'new.user',
+    password: 'password123',
+    role: 'employee',
+    name: 'New User',
+    email: 'new@company.com',
+    department: 'Sales'
+}
+
+Method 2: Via Browser Console (After loading)
+const users = JSON.parse(localStorage.getItem('users'));
+users.push({ /* new user object */ });
+localStorage.setItem('users', JSON.stringify(users));
+
+C) CHANGING WORK HOURS
+----------------------
+Edit storage.js, clockIn() function:
+
+Current: const status = hour >= 9 ? 'late' : 'on-time';
+Change to: const status = hour >= 8 ? 'late' : 'on-time';  // 8 AM start
+
+D) ADDING NEW DEPARTMENT
+------------------------
+Simply use the new department name when creating users.
+The system automatically handles any department string.
+
+E) CHANGING DATE/TIME FORMAT
+----------------------------
+Edit utils.js functions:
+
+formatDate(): Change toLocaleDateString() options
+formatTime(): Change toLocaleTimeString() options
+
+Example:
+date.toLocaleDateString('en-GB')  // UK format: DD/MM/YYYY
+date.toLocaleTimeString('en-US', { hour12: false })  // 24-hour
+
+F) ADDING NEW STATISTICS
+-------------------------
+1. Create new stat card in HTML
+2. Add calculation in loadDashboardData()
+3. Update element with document.getElementById()
+
+Example:
+<div class="stat-card blue">
+    <h3 class="stat-value" id="avgHours">0h</h3>
+    <p class="stat-label">Average Hours</p>
+</div>
+
+In admin.js:
+const avgHours = totalHours / daysPresent;
+document.getElementById('avgHours').textContent = avgHours.toFixed(1) + 'h';
+
+G) CUSTOMIZING SAMPLE DATA
+---------------------------
+Edit data/sample-data.js:
+
+Change attendance rate:
+if (Math.random() > 0.15)  // 85% attendance
+to:
+if (Math.random() > 0.10)  // 90% attendance
+
+Change time range:
+const clockInHour = 8 + Math.floor(Math.random() * 2);  // 8-9 AM
+to:
+const clockInHour = 7 + Math.floor(Math.random() * 3);  // 7-9 AM
+
+Change number of days:
+for (let i = 0; i < 30; i++)  // 30 days
+to:
+for (let i = 0; i < 60; i++)  // 60 days
+
+================================================================================
+10. COMMON TASKS & SOLUTIONS
+================================================================================
+
+TASK: Add a new page to admin dashboard
+----------------------------------------
+1. Add HTML section in admin-dashboard.html:
+   <div id="newPageContent" class="content-area" style="display: none;">
+       <!-- Your content -->
+   </div>
+
+2. Add navigation link in sidebar:
+   <a href="#" class="nav-item" data-page="new-page">
+       <i class="fas fa-icon"></i>
+       <span>New Page</span>
+   </a>
+
+3. Add case in switchPage() in admin.js:
+   case 'new-page':
+       document.getElementById('newPageContent').style.display = 'block';
+       loadNewPageData();
+       break;
+
+4. Create load function:
+   function loadNewPageData() {
+       // Your logic here
+   }
+
+TASK: Change report export format
+----------------------------------
+Replace exportToCSV() in utils.js to generate different format.
+For JSON:
+const json = JSON.stringify(data, null, 2);
+const blob = new Blob([json], { type: 'application/json' });
+
+For Excel (requires library):
+Use SheetJS (XLSX) library for .xlsx export
+
+TASK: Add email notifications
+------------------------------
+Requires backend integration:
+1. Set up email service (SendGrid, AWS SES, Nodemailer)
+2. Create API endpoint: POST /api/send-notification
+3. Call from frontend after clock in/out:
+   fetch('/api/send-notification', {
+       method: 'POST',
+       body: JSON.stringify({ employeeId, action: 'clockIn' })
+   });
+
+TASK: Implement forgot password
+--------------------------------
+Current system doesn't support this (no backend).
+For production:
+1. Add "Forgot Password" link on login page
+2. Create form to enter email
+3. Backend generates reset token
+4. Email link with token
+5. User resets password via link
+
+TASK: Add shift management
+---------------------------
+1. Create shifts data structure:
+   const shifts = [
+       { id: 1, name: 'Morning', start: '08:00', end: '16:00' },
+       { id: 2, name: 'Evening', start: '16:00', end: '00:00' }
+   ];
+
+2. Add shift field to users
+3. Modify clockIn() to check against shift time
+4. Create shift management page in admin
+
+TASK: Implement leave requests
+-------------------------------
+1. Create leave data structure:
+   {
+       id: 'LEAVE001',
+       employeeId: 'EMP002',
+       startDate: '2025-01-20',
+       endDate: '2025-01-22',
+       type: 'vacation',
+       status: 'pending',
+       reason: 'Family vacation'
+   }
+
+2. Add leave storage functions
+3. Create leave request form for employees
+4. Create approval interface for admin
+5. Exclude approved leaves from attendance calculations
+
+TASK: Add overtime tracking
+----------------------------
+1. Modify calculateDuration() to check if hours > 8
+2. Add overtime field to attendance records
+3. Calculate: overtime = totalHours - 8 (if positive)
+4. Display overtime stats in dashboard
+5. Add overtime report export
+
+TASK: Integrate with biometric device
+--------------------------------------
+Requires hardware API:
+1. Use device SDK/API (usually WebSocket or HTTP)
+2. Listen for device events
+3. When fingerprint detected, auto clock in:
+   deviceAPI.on('scan', (fingerprintId) => {
+       const user = getUserByFingerprintId(fingerprintId);
+       clockIn(user.id, user.name, user.department);
+   });
+
+TASK: Add dark mode
+-------------------
+1. Add toggle button in top bar
+2. Create dark mode CSS variables:
+   [data-theme="dark"] {
+       --bg-primary: #1a1a1a;
+       --bg-secondary: #2d2d2d;
+       --text-primary: #ffffff;
+   }
+
+3. Toggle theme:
+   document.body.dataset.theme = 'dark';
+   localStorage.setItem('theme', 'dark');
+
+4. Load preference on page load
+
+TASK: Add pagination to tables
+-------------------------------
+1. Create pagination state:
+   let currentPage = 1;
+   const recordsPerPage = 20;
+
+2. Slice array:
+   const start = (currentPage - 1) * recordsPerPage;
+   const end = start + recordsPerPage;
+   const pageRecords = allRecords.slice(start, end);
+
+3. Add pagination controls:
+   <div class="pagination">
+       <button onclick="prevPage()">Previous</button>
+       <span>Page 1 of 5</span>
+       <button onclick="nextPage()">Next</button>
+   </div>
+
+TASK: Add real-time updates (multiple users)
+---------------------------------------------
+Requires backend with WebSockets:
+1. Set up Socket.io server
+2. Client connects on dashboard load
+3. Emit events on actions:
+   socket.emit('clockIn', { employeeId, timestamp });
+
+4. Listen for events:
+   socket.on('attendanceUpdate', (data) => {
+       loadDashboardData(); // Refresh
+   });
+
+TASK: Export reports to PDF
+----------------------------
+Use library like jsPDF:
+1. Include: <script src="jspdf.min.js"></script>
+2. Create PDF:
+   const doc = new jsPDF();
+   doc.text('Attendance Report', 10, 10);
+   doc.autoTable({ head: [...], body: [...] });
+   doc.save('report.pdf');
+
+TASK: Add attendance calendar view
+-----------------------------------
+1. Install/create calendar component
+2. Load month's attendance data
+3. Color-code dates:
+   - Green = Present & on-time
+   - Orange = Present but late
+   - Red = Absent
+4. Click date to see details
+
+TROUBLESHOOTING
+---------------
+
+Issue: Data not persisting after refresh
+Solution: Check browser localStorage is enabled
+  - Chrome: Settings > Privacy > Site Settings > Cookies
+  - Check for private/incognito mode
+
+Issue: Charts not displaying
+Solution: Ensure Chart.js is loaded
+  - Check browser console for errors
+  - Verify CDN link is accessible
+
+Issue: Toast notifications not showing
+Solution: Check if #toast element exists in HTML
+  - Verify showToast() is called correctly
+  - Check z-index isn't being covered
+
+Issue: Login not working
+Solution: Clear localStorage and reload
+  - Browser console: localStorage.clear()
+  - Refresh page to regenerate sample data
+
+Issue: Time showing wrong timezone
+Solution: Dates are stored in ISO format (UTC)
+  - Conversion happens in formatTime()
+  - Adjusts to browser's local timezone
+
+Issue: Mobile menu not closing
+Solution: Add click handler to content area:
+  mainContent.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+  });
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
+
+For additional help or questions about specific functionality, refer to:
+- Code comments within each file
+- MDN Web Docs for JavaScript APIs
+- Chart.js documentation for chart customization
+- Font Awesome for icon reference
+
+Last Updated: January 2025
+Version: 1.0.0
+================================================================================

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMS - Employee Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/employee.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="logo">AMS</h1>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-section">MAIN</p>
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="attendance">
+                <i class="far fa-calendar-check"></i>
+                <span>My Attendance</span>
+            </a>
+            <a href="#" class="nav-item" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="nav-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <header class="top-bar">
+            <button class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search...">
+            </div>
+            <div class="top-bar-right">
+                <div class="clock" id="realTimeClock"></div>
+                <div class="user-profile">
+                    <span id="userName" class="user-name"></span>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2310b981'/%3E%3Cpath d='M50 30 L50 50 L65 65' stroke='%23fff' stroke-width='4' fill='none'/%3E%3Ccircle cx='50' cy='50' r='35' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E" alt="User" class="user-avatar">
+                </div>
+            </div>
+        </header>
+
+        <div id="dashboardContent" class="content-area">
+            <div class="page-header">
+                <h2>Dashboard</h2>
+                <p class="page-subtitle">Welcome back, <span id="welcomeName"></span></p>
+            </div>
+
+            <div class="clock-in-section">
+                <div class="clock-card">
+                    <div class="clock-status">
+                        <div class="status-indicator" id="statusIndicator"></div>
+                        <span class="status-text" id="statusText">Not Clocked In</span>
+                    </div>
+                    <div class="clock-time" id="currentTime"></div>
+                    <button id="clockButton" class="btn-clock" onclick="handleClock()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Clock In
+                    </button>
+                    <div class="last-activity" id="lastActivity"></div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="far fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Days Present<br>This Month</p>
+                        <h3 class="stat-value" id="daysPresent">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="far fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Hours<br>This Month</p>
+                        <h3 class="stat-value" id="totalHours">0h</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Attendance<br>Percentage</p>
+                        <h3 class="stat-value" id="attendancePercentage">0%</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Late<br>Arrivals</p>
+                        <h3 class="stat-value" id="lateArrivals">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>Recent Attendance</h3>
+                    <button class="btn-secondary" onclick="showAllAttendance()">View All</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Total Hours</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentAttendanceBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="attendanceContent" class="content-area" style="display: none;">
+            <div class="page-header">
+                <h2>My Attendance History</h2>
+                <p class="page-subtitle">View your complete attendance records</p>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="search-filter">
+                        <input type="date" id="startDate">
+                        <input type="date" id="endDate">
+                        <button class="btn-primary" onclick="filterEmployeeAttendance()">Filter</button>
+                        <button class="btn-secondary" onclick="setTodayEmployee()">Today</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Total Hours</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allAttendanceBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="profileContent" class="content-area" style="display: none;">
+            <div class="page-header">
+                <h2>My Profile</h2>
+                <p class="page-subtitle">View your profile information</p>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%236366f1'/%3E%3Ccircle cx='50' cy='40' r='15' fill='%23fff'/%3E%3Cpath d='M30 75 Q50 85 70 75' stroke='%23fff' stroke-width='8' fill='none'/%3E%3C/svg%3E" alt="Profile">
+                </div>
+                <div class="profile-info">
+                    <h3 id="profileName"></h3>
+                    <p id="profileRole"></p>
+                </div>
+                <div class="profile-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Employee ID:</span>
+                        <span class="detail-value" id="profileId"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Department:</span>
+                        <span class="detail-value" id="profileDepartment"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value" id="profileEmail"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    
+    <script src="data/sample-data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/employee.js"></script>
+</body>
+</html>
